@@ -1,8 +1,7 @@
 from django.db import transaction
-from django.db.models import Sum, F
+from django.db.models import F, Sum
 
 from inventory.models import Product, Warehouse, WarehouseStock
-
 
 warehouse_distribution = [
     ("Main Warehouse", 45),
