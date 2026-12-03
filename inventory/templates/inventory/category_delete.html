@@ -1,0 +1,46 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}
+Delete Category | RetailPro
+{% endblock %}
+
+{% block content %}
+
+<div class="delete-card">
+
+    <div class="delete-icon">
+        <i class="bi bi-exclamation-triangle"></i>
+    </div>
+
+    <h1>Delete Category?</h1>
+
+    <p>
+        Are you sure you want to delete
+        <strong>{{ category.name }}</strong>?
+    </p>
+
+    <p class="delete-warning">
+        This action cannot be undone.
+    </p>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="form-actions">
+
+            <button type="submit" class="btn-danger">
+                Yes, Delete
+            </button>
+
+            <a href="{% url 'category_list' %}" class="btn-secondary">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

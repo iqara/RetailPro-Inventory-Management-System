@@ -1,0 +1,445 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}
+Warehouse Dashboard | RetailPro
+{% endblock %}
+
+{% block content %}
+
+<div class="warehouse-dashboard-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="wd-header">
+
+        <div>
+            <h1>Warehouse Inventory Dashboard</h1>
+            <p>
+                Monitor warehouse stock, inventory levels,
+                and recent movements.
+            </p>
+        </div>
+
+        <div class="wd-header-actions">
+
+            <a href="{% url 'stock_receive' %}"
+               class="wd-btn wd-btn-primary">
+                + Receive Stock
+            </a>
+
+            <a href="{% url 'stock_transfer' %}"
+               class="wd-btn wd-btn-secondary">
+                Transfer Stock
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- STATISTICS CARDS -->
+
+    <div class="wd-stats-grid">
+
+        <div class="wd-stat-card">
+
+            <div class="wd-stat-icon">🏬</div>
+
+            <p>Total Warehouses</p>
+
+            <h2>{{ total_warehouses }}</h2>
+
+            <span>Registered locations</span>
+
+        </div>
+
+        <div class="wd-stat-card">
+
+            <div class="wd-stat-icon">📦</div>
+
+            <p>Total Products</p>
+
+            <h2>{{ total_products }}</h2>
+
+            <span>Registered products</span>
+
+        </div>
+
+        <div class="wd-stat-card">
+
+            <div class="wd-stat-icon">📊</div>
+
+            <p>Total Stock Units</p>
+
+            <h2>{{ total_stock_units }}</h2>
+
+            <span>Current product stock</span>
+
+        </div>
+
+        <div class="wd-stat-card wd-stat-warning">
+
+            <div class="wd-stat-icon">⚠️</div>
+
+            <p>Low Stock Products</p>
+
+            <h2>{{ low_stock_count }}</h2>
+
+            <span>Products below 10 units</span>
+
+        </div>
+
+    </div>
+
+    <!-- STOCK ALLOCATION SUMMARY -->
+
+    <div class="wd-summary-grid">
+
+        <div class="wd-summary-card">
+
+            <h3>Warehouse Stock Allocation</h3>
+
+            <div class="wd-summary-numbers">
+
+                <div>
+                    <span>Total Product Stock</span>
+                    <strong>{{ total_stock_units }}</strong>
+                </div>
+
+                <div>
+                    <span>Allocated Warehouse Stock</span>
+                    <strong>{{ allocated_stock_units }}</strong>
+                </div>
+
+            </div>
+
+            <p>
+                Warehouse stock allocations should not exceed
+                the current product stock.
+            </p>
+
+        </div>
+
+        <div class="wd-summary-card">
+
+            <h3>Stock Reconciliation</h3>
+
+            {% if stock_discrepancies > 0 %}
+
+                <div class="wd-alert wd-alert-danger">
+
+                    ⚠️ {{ stock_discrepancies }}
+                    product(s) have warehouse allocations
+                    greater than their total stock.
+
+                </div>
+
+            {% else %}
+
+                <div class="wd-alert wd-alert-success">
+
+                    No over-allocation detected.
+
+                </div>
+
+            {% endif %}
+
+            <p>
+                Full POS and warehouse synchronization
+                will be completed in the next stage.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- WAREHOUSE INVENTORY -->
+
+    <div class="wd-card">
+
+        <div class="wd-section-header">
+
+            <div>
+                <h2>Warehouse Inventory</h2>
+                <p>
+                    View stock allocated to each warehouse.
+                </p>
+            </div>
+
+            <a href="{% url 'warehouse_stock_list' %}"
+               class="wd-btn wd-btn-secondary">
+                View All Stock
+            </a>
+
+        </div>
+
+        <!-- SEARCH -->
+
+        <form method="GET" class="wd-search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search products or warehouses..."
+                value="{{ search_query }}"
+            >
+
+            <button type="submit"
+                    class="wd-btn wd-btn-primary">
+                Search
+            </button>
+
+            <a href="{% url 'warehouse_dashboard' %}"
+               class="wd-btn wd-btn-secondary">
+                Reset
+            </a>
+
+        </form>
+
+        <div class="wd-table-wrapper">
+
+            <table class="wd-table">
+
+                <thead>
+                    <tr>
+                        <th>Warehouse</th>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Stock Status</th>
+                        <th>Last Updated</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for stock in warehouse_stocks %}
+
+                    <tr>
+
+                        <td>
+                            <strong>
+                                {{ stock.warehouse.name }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ stock.product.name }}
+                        </td>
+
+                        <td>
+                            {{ stock.quantity }}
+                        </td>
+
+                        <td>
+
+                            {% if stock.quantity == 0 %}
+
+                                <span class="wd-badge wd-badge-danger">
+                                    Out of Stock
+                                </span>
+
+                            {% elif stock.quantity < 10 %}
+
+                                <span class="wd-badge wd-badge-warning">
+                                    Low Stock
+                                </span>
+
+                            {% else %}
+
+                                <span class="wd-badge wd-badge-success">
+                                    In Stock
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ stock.last_updated|date:"d M Y H:i" }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="wd-empty">
+                            No warehouse inventory records found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- LOW STOCK PRODUCTS -->
+
+    <div class="wd-card">
+
+        <div class="wd-section-header">
+
+            <div>
+                <h2>⚠️ Low Stock Alerts</h2>
+                <p>
+                    Products with fewer than 10 units available.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="wd-table-wrapper">
+
+            <table class="wd-table">
+
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Available Quantity</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for product in low_stock_products %}
+
+                    <tr>
+
+                        <td>{{ product.name }}</td>
+
+                        <td>{{ product.quantity }}</td>
+
+                        <td>
+
+                            {% if product.quantity == 0 %}
+
+                                <span class="wd-badge wd-badge-danger">
+                                    Out of Stock
+                                </span>
+
+                            {% else %}
+
+                                <span class="wd-badge wd-badge-warning">
+                                    Low Stock
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="3" class="wd-empty">
+                            No low-stock products found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- RECENT STOCK MOVEMENTS -->
+
+    <div class="wd-card">
+
+        <div class="wd-section-header">
+
+            <div>
+                <h2>Recent Stock Movements</h2>
+                <p>
+                    Latest stock receiving and transfer activities.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="wd-table-wrapper">
+
+            <table class="wd-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Product</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Quantity</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for movement in recent_movements %}
+
+                    <tr>
+
+                        <td>
+                            {{ movement.date|date:"d M Y H:i" }}
+                        </td>
+
+                        <td>
+
+                            {% if movement.movement_type == "RECEIVE" %}
+
+                                <span class="wd-badge wd-badge-success">
+                                    Received
+                                </span>
+
+                            {% else %}
+
+                                <span class="wd-badge wd-badge-info">
+                                    Transfer
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>{{ movement.product.name }}</td>
+
+                        <td>
+                            {{ movement.from_warehouse.name|default:"—" }}
+                        </td>
+
+                        <td>{{ movement.to_warehouse.name }}</td>
+
+                        <td>{{ movement.quantity }}</td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="wd-empty">
+                            No stock movements recorded yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

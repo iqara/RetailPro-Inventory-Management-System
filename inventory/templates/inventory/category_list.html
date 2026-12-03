@@ -1,0 +1,133 @@
+{% extends 'inventory/base.html' %}
+{% load role_tags %}
+
+{% block title %}
+Categories | RetailPro
+{% endblock %}
+
+{% block content %}
+
+{% has_role user "Administrator" as is_administrator %}
+{% has_role user "Administrator" "Manager" as can_manage %}
+{% has_role user "Administrator" "Manager" "Cashier" as can_operate %}
+
+<div class="dashboard-header">
+
+    <div>
+        <h1>Category Management</h1>
+        <p>Organize your products into categories.</p>
+    </div>
+
+    {% if can_manage %}
+    <a href="{% url 'add_category' %}" class="btn-primary">
+        <i class="bi bi-plus-circle"></i>
+        Add Category
+    </a>
+    {% endif %}
+
+</div>
+
+<div class="search-container">
+
+    <form method="GET">
+
+        <input
+            type="text"
+            name="search"
+            value="{{ query }}"
+            placeholder="Search categories..."
+            class="search-input"
+        >
+
+        <button type="submit" class="btn-primary">
+            Search
+        </button>
+
+        <a href="{% url 'category_list' %}" class="btn-secondary">
+            Clear
+        </a>
+
+    </form>
+
+</div>
+
+<div class="table-card">
+
+    <div class="table-header">
+        <h2>All Categories</h2>
+    </div>
+
+    <div class="table-responsive">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Category Name</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for category in categories %}
+
+                <tr>
+
+                    <td>#{{ category.id }}</td>
+
+                    <td>
+                        <strong>{{ category.name }}</strong>
+                    </td>
+
+                    <td>{{ category.description }}</td>
+
+                    <td>
+
+                        <div class="action-buttons">
+
+                            {% if can_manage %}
+                            <a
+                                href="{% url 'edit_category' category.id %}"
+                                class="btn-edit"
+                            >
+                                Edit
+                            </a>
+                            {% endif %}
+
+                            {% if is_administrator %}
+                            <a
+                                href="{% url 'delete_category' category.id %}"
+                                class="btn-delete"
+                            >
+                                Delete
+                            </a>
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="4" class="empty-message">
+                        No categories found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

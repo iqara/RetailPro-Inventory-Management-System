@@ -1,0 +1,181 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}
+Dashboard | RetailPro
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-header">
+
+    <div>
+        <h1>Dashboard Overview</h1>
+        <p>Welcome to your business management dashboard.</p>
+    </div>
+
+    <div class="date-display">
+        <i class="bi bi-calendar3"></i>
+        {% now "d F Y" %}
+    </div>
+
+</div>
+
+<!-- DASHBOARD STATISTICS -->
+
+<div class="stats-grid {% if not can_view_financials %}cashier-stats-grid{% endif %}">
+
+    <div class="stat-card">
+
+        <div class="stat-icon blue">
+            <i class="bi bi-box-seam"></i>
+        </div>
+
+        <div>
+            <p>Total Products</p>
+            <h2>{{ total_products }}</h2>
+            <small>Registered products</small>
+        </div>
+
+    </div>
+
+    <div class="stat-card">
+
+        <div class="stat-icon green">
+            <i class="bi bi-boxes"></i>
+        </div>
+
+        <div>
+            <p>Stock Quantity</p>
+            <h2>{{ total_stock }}</h2>
+            <small>Units currently available</small>
+        </div>
+
+    </div>
+
+    <div class="stat-card">
+
+        <div class="stat-icon orange">
+            <i class="bi bi-exclamation-triangle"></i>
+        </div>
+
+        <div>
+            <p>Low Stock Products</p>
+            <h2>{{ low_stock }}</h2>
+            <small>Products with 5 or fewer units</small>
+        </div>
+
+    </div>
+
+        {% if can_view_financials %}
+
+        <div class="stat-card">
+
+        <div class="stat-icon purple">
+            <i class="bi bi-cash-stack"></i>
+        </div>
+
+        <div>
+            <p>Inventory Value</p>
+            <h2>KSh {{ inventory_value|floatformat:2 }}</h2>
+            <small>Based on recorded product prices</small>
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+<!-- PRODUCT TABLE -->
+
+<div class="table-card">
+
+    <div class="table-header">
+
+        <div>
+            <h2>Recent Products</h2>
+            <p>Latest products added to inventory</p>
+        </div>
+
+        <span class="table-badge">
+            Inventory Overview
+        </span>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in products %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ product.name }}</strong>
+                    </td>
+
+                    <td>{{ product.category }}</td>
+
+                    <td>{{ product.quantity }}</td>
+
+                    <td>KSh {{ product.price }}</td>
+
+                    <td>
+
+                        {% if product.quantity == 0 %}
+
+                            <span class="badge danger">
+                                Out of Stock
+                            </span>
+
+                        {% elif product.quantity <= 5 %}
+
+                            <span class="badge warning">
+                                Low Stock
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge success">
+                                In Stock
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="5" class="empty-message">
+                        No products available.
+                        Add products using Django Admin.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

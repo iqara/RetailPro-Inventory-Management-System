@@ -1,0 +1,40 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Delete Customer | RetailPro{% endblock %}
+
+{% block content %}
+
+<div class="customer-form-page">
+
+    <div class="customer-form-card">
+
+        <h1>Delete Customer</h1>
+
+        <p>
+            Are you sure you want to delete
+            <strong>{{ customer.name }}</strong>?
+        </p>
+
+        <p>This action cannot be undone.</p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="customer-delete-confirm-btn">
+                Yes, Delete Customer
+            </button>
+
+            <a href="{% url 'customer_list' %}"
+               class="customer-secondary-btn">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

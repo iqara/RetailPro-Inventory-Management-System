@@ -1,0 +1,135 @@
+{% extends "inventory/base.html" %}
+
+{% block content %}
+
+<style>
+    .reports-container {
+        padding: 10px 0;
+    }
+
+    .reports-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 5px;
+    }
+
+    .reports-subtitle {
+        color: #64748b;
+        margin-bottom: 30px;
+    }
+
+    .reports-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .report-card {
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+    }
+
+    .report-card h4 {
+        font-size: 14px;
+        color: #64748b;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .report-card h2 {
+        font-size: 25px;
+        color: #0f172a;
+        font-weight: 700;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .report-icon {
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        font-size: 22px;
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    @media (max-width: 1200px) {
+        .reports-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 600px) {
+        .reports-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="reports-container">
+
+    <h2 class="reports-title">Reports & Analytics</h2>
+
+    <p class="reports-subtitle">
+        Monitor your business performance, sales, and inventory.
+    </p>
+
+    <div class="reports-grid">
+
+        <!-- Total Revenue -->
+        <div class="report-card">
+            <div class="report-icon">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+
+            <h4>Total Revenue</h4>
+
+            <h2>KES {{ total_revenue|floatformat:2 }}</h2>
+        </div>
+
+        <!-- Total Sales -->
+        <div class="report-card">
+            <div class="report-icon">
+                <i class="bi bi-cart-check"></i>
+            </div>
+
+            <h4>Total Sales</h4>
+
+            <h2>{{ total_sales }}</h2>
+        </div>
+
+        <!-- Products Sold -->
+        <div class="report-card">
+            <div class="report-icon">
+                <i class="bi bi-box-seam"></i>
+            </div>
+
+            <h4>Products Sold</h4>
+
+            <h2>{{ products_sold }}</h2>
+        </div>
+
+        <!-- Inventory Value -->
+        <div class="report-card">
+            <div class="report-icon">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+
+            <h4>Inventory Value</h4>
+
+            <h2>KES {{ inventory_value|floatformat:2 }}</h2>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

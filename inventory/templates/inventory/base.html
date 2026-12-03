@@ -1,0 +1,266 @@
+{% load static %}
+{% load role_tags %}
+
+{% has_role user "Administrator" as is_administrator %}
+{% has_role user "Administrator" "Manager" as can_manage %}
+{% has_role user "Administrator" "Manager" "Cashier" as can_operate %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}RetailPro{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{% static 'inventory/style.css' %}">
+
+    <link rel="stylesheet" 
+         href="{% static 'inventory/error.css' %}">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="bi bi-shop"></i>
+            <span>RetailPro</span>
+        </div>
+
+        <div class="menu-label">MAIN MENU</div>
+
+        <nav class="sidebar-menu">
+
+            <a href="{% url 'home' %}" class="active">
+                <i class="bi bi-grid-1x2"></i>
+                Dashboard
+            </a>
+
+            <a href="{% url 'product_list' %}">
+                <i class="bi bi-box-seam"></i>
+                Products
+            </a>
+
+            <a href="{% url 'category_list' %}">
+                <i class="bi bi-tags"></i>
+                Categories
+            </a>
+
+            <a href="{% url 'pos' %}">
+                <i class="bi bi-cart3"></i>
+                POS
+            </a>
+            {% if can_manage %}
+            <a href="{% url 'sales_list' %}">
+                <i class="bi bi-receipt"></i>
+                Sales
+            </a>
+            {% endif %}
+
+
+             {% if can_manage %}
+            <a href="{% url 'supplier_list' %}">
+                <i class="bi bi-truck"></i>
+                Suppliers
+            </a>
+            {% endif %}
+
+            <a href="{% url 'customer_list' %}">
+                <i class="bi bi-people"></i>
+                Customers
+            </a>
+
+            {% if can_manage %}
+            <a href="{% url 'warehouse_list' %}">
+                <i class="bi bi-building"></i>
+                Warehouses
+            </a>
+            {% endif %}
+
+            {% if can_manage %}
+            <a href="{% url 'reports' %}">
+                <i class="bi bi-bar-chart"></i>
+                Reports
+            </a>
+            {% endif %}
+
+            {% if is_administrator %}
+            <a href="{% url 'business_settings' %}">
+               <i class="bi bi-gear"></i>
+               Settings
+            </a>
+              {% endif %}
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <i class="bi bi-shield-check"></i>
+            RetailPro Management
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+        <!-- TOP NAVIGATION BAR -->
+        <header class="topbar">
+
+            <div class="topbar-title">
+                <h2>Retail Management System</h2>
+                <p>Manage your business efficiently</p>
+            </div>
+
+            <div class="topbar-right">
+                 <details class="notification-wrapper">
+
+                   <summary class="notification-btn" aria-label="Stock notifications">
+                  <i class="bi bi-bell"></i>
+
+                   {% if notification_count > 0 %}
+            <span class="notification-badge">
+                {{ notification_count }}
+            </span>
+        {% endif %}
+    </summary>
+
+    <div class="notification-dropdown">
+
+        <div class="notification-header">
+            <h4>Notifications</h4>
+            <span>{{ notification_count }} alerts</span>
+        </div>
+
+        <div class="notification-list">
+
+            {% for product in stock_notifications %}
+
+                <div class="notification-item">
+
+                    {% if product.quantity <= 0 %}
+
+                        <div class="notification-icon out-of-stock-icon">
+                            <i class="bi bi-exclamation-circle"></i>
+                        </div>
+
+                        <div class="notification-text">
+                            <strong>{{ product.name }}</strong>
+                            <p>Out of stock</p>
+                        </div>
+
+                    {% else %}
+
+                        <div class="notification-icon low-stock-icon">
+                            <i class="bi bi-exclamation-triangle"></i>
+                        </div>
+
+                        <div class="notification-text">
+                            <strong>{{ product.name }}</strong>
+                            <p>Only {{ product.quantity }} units remaining</p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+                {% empty %}
+
+                <div class="notification-empty">
+                    <i class="bi bi-check-circle"></i>
+                    <p>No stock alerts</p>
+                </div>
+
+                      {% endfor %}
+
+               </div>
+
+                     <a href="{% url 'product_list' %}" class="notification-footer">
+                      View Products
+                    </a>
+
+            </div>
+
+                </details>
+
+                   {% if user.is_authenticated %}
+
+                    <!-- USER PROFILE -->
+                    <div class="user-profile">
+
+                        <i class="bi bi-person-circle"></i>
+
+                        <div class="topbar-user-details">
+
+                            <span class="topbar-username">
+                                {{ user.username }}
+                            </span>
+
+                            <span class="topbar-user-role">
+                             {% if user.is_superuser %}
+                                 Administrator
+                             {% else %}
+                            {% for group in user.groups.all %}
+                             {{ group.name }}{% if not forloop.last %}, {% endif %}
+                              {% empty %}
+                              No Role Assigned
+                               {% endfor %}
+                                {% endif %}
+                            </span>
+
+                           
+
+                        </div>
+
+                    </div>
+
+                    <!-- LOGOUT BUTTON -->
+                    <form method="POST"
+                          action="{% url 'logout' %}"
+                          class="topbar-logout-form">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="topbar-logout-btn">
+
+                            <i class="bi bi-box-arrow-right"></i>
+                            Logout
+
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <a href="{% url 'login' %}">
+                        Sign In
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <main class="page-content">
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+</div>
+
+</body>
+</html>

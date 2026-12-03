@@ -1,0 +1,84 @@
+{% extends 'inventory/base.html' %}
+{% load role_tags %}
+
+
+{% block title %}Warehouse Stock | RetailPro{% endblock %}
+
+{% block content %}
+
+{% has_role user "Administrator" as is_administrator %}
+{% has_role user "Administrator" "Manager" as can_manage %}
+{% has_role user "Administrator" "Manager" "Cashier" as can_operate %}
+
+<div class="warehouses-page">
+
+    <div class="warehouses-header">
+        <div>
+            <h1>Warehouse Stock</h1>
+            <p>View products allocated to each warehouse.</p>
+        </div>
+
+        <div class="warehouse-stock-buttons">
+
+    {% if can_manage %}
+    <a href="{% url 'warehouse_stock_allocate' %}"
+       class="warehouse-primary-btn">
+        + Allocate Stock
+    </a>
+    {% endif %}
+
+
+    {% if can_manage %}
+    <a href="{% url 'stock_receive' %}"
+       class="warehouse-primary-btn">
+        + Receive Stock
+    </a>
+    {% endif %}
+
+    {% if can_manage %}
+    <a href="{% url 'stock_transfer' %}"
+       class="warehouse-primary-btn">
+        Transfer Stock
+    </a>
+    {% endif %}
+
+</div>
+    </div>
+
+    <div class="warehouse-card">
+        <div class="warehouse-table-wrapper">
+
+            <table class="warehouse-table">
+                <thead>
+                    <tr>
+                        <th>Warehouse</th>
+                        <th>Product</th>
+                        <th>Allocated Quantity</th>
+                        <th>Last Updated</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for stock in stocks %}
+                    <tr>
+                        <td>{{ stock.warehouse.name }}</td>
+                        <td>{{ stock.product.name }}</td>
+                        <td>{{ stock.quantity }}</td>
+                        <td>{{ stock.last_updated|date:"d M Y H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="warehouse-empty">
+                            No warehouse stock allocated yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

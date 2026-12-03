@@ -1,0 +1,163 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Receipt | RetailPro{% endblock %}
+
+{% block content %}
+
+<div class="receipt-page">
+
+    <div class="receipt-card">
+
+        <div class="receipt-brand">
+            <h1>RetailPro</h1>
+            <p>Sales Receipt</p>
+        </div>
+
+        <hr>
+
+        <p><strong>Receipt:</strong> #{{ sale.id }}</p>
+        <p><strong>Date:</strong> {{ sale.date|date:"d M Y, H:i" }}</p>
+        <p><strong>Payment:</strong> {{ sale.get_payment_method_display }}</p>
+
+        <hr>
+
+        <table class="receipt-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in sale.items.all %}
+                <tr>
+                    <td>{{ item.product.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>KSh {{ item.subtotal }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <hr>
+
+        <div class="receipt-total">
+            <span>Grand Total</span>
+            <strong>KSh {{ sale.total_amount }}</strong>
+        </div>
+
+        <p class="receipt-thanks">
+            Thank you for shopping with us!
+        </p>
+
+        <div class="receipt-actions">
+            <button onclick="window.print()">
+                🖨️ Print Receipt
+            </button>
+
+            <a href="{% url 'pos' %}">
+                New Sale
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+.receipt-page {
+    display: flex;
+    justify-content: center;
+    padding: 30px;
+}
+
+.receipt-card {
+    width: 100%;
+    max-width: 460px;
+    padding: 35px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.07);
+}
+
+.receipt-brand {
+    text-align: center;
+}
+
+.receipt-brand h1 {
+    color: #4f46e5;
+    margin-bottom: 5px;
+}
+
+.receipt-brand p,
+.receipt-thanks {
+    color: #64748b;
+    text-align: center;
+}
+
+.receipt-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+}
+
+.receipt-table th,
+.receipt-table td {
+    padding: 10px 5px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.receipt-total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    margin: 20px 0;
+}
+
+.receipt-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.receipt-actions button,
+.receipt-actions a {
+    flex: 1;
+    text-align: center;
+    padding: 12px;
+    background: #4f46e5;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    .receipt-card,
+    .receipt-card * {
+        visibility: visible;
+    }
+
+    .receipt-card {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none;
+    }
+
+    .receipt-actions {
+        display: none;
+    }
+}
+</style>
+
+{% endblock %}

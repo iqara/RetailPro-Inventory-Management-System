@@ -1,0 +1,257 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Sales Management | RetailPro{% endblock %}
+
+{% block content %}
+
+<div class="sales-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="sales-header">
+
+        <div>
+            <span class="sales-eyebrow">
+                RETAILPRO / SALES MANAGEMENT
+            </span>
+
+            <h1>Sales Overview</h1>
+
+            <p>
+                Track transactions, revenue and payment history.
+            </p>
+        </div>
+
+        <a href="{% url 'pos' %}" class="sales-new-btn">
+            + New Sale
+        </a>
+
+    </div>
+
+
+    <!-- STATISTICS CARDS -->
+
+    <div class="sales-stats">
+
+        <div class="sales-stat-card">
+
+            <div class="sales-stat-icon revenue-icon">
+                💰
+            </div>
+
+            <p>Total Revenue</p>
+
+            <h2>KSh {{ total_revenue|floatformat:2 }}</h2>
+
+            <span>All recorded transactions</span>
+
+        </div>
+
+
+        <div class="sales-stat-card">
+
+            <div class="sales-stat-icon transactions-icon">
+                🧾
+            </div>
+
+            <p>Total Transactions</p>
+
+            <h2>{{ total_transactions }}</h2>
+
+            <span>Completed sales</span>
+
+        </div>
+
+
+        <div class="sales-stat-card">
+
+            <div class="sales-stat-icon today-icon">
+                📅
+            </div>
+
+            <p>Today's Revenue</p>
+
+            <h2>KSh {{ todays_revenue|floatformat:2 }}</h2>
+
+            <span>Sales recorded today</span>
+
+        </div>
+
+    </div>
+
+
+    <!-- SALES HISTORY -->
+
+    <div class="sales-history-card">
+
+        <div class="sales-history-heading">
+
+            <div>
+                <h2>Sales History</h2>
+                <p>View and manage completed transactions.</p>
+            </div>
+
+        </div>
+
+
+        <!-- SEARCH AND FILTERS -->
+
+        <form method="GET" class="sales-filters">
+
+            <div class="sales-search">
+
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search receipt number..."
+                    value="{{ search_query }}"
+                >
+
+            </div>
+
+
+            <select name="payment">
+
+                <option value="">All Payment Methods</option>
+
+                <option
+                    value="CASH"
+                    {% if payment_filter == "CASH" %}selected{% endif %}
+                >
+                    Cash
+                </option>
+
+                <option
+                    value="MPESA"
+                    {% if payment_filter == "MPESA" %}selected{% endif %}
+                >
+                    M-Pesa
+                </option>
+
+                <option
+                    value="CARD"
+                    {% if payment_filter == "CARD" %}selected{% endif %}
+                >
+                    Card
+                </option>
+
+            </select>
+
+
+            <input
+                type="date"
+                name="date"
+                value="{{ date_filter }}"
+            >
+
+
+            <button type="submit" class="sales-filter-btn">
+                Apply Filters
+            </button>
+
+            <a href="{% url 'sales_list' %}" class="sales-reset-btn">
+                Reset
+            </a>
+
+        </form>
+
+
+        <!-- SALES TABLE -->
+
+        <div class="sales-table-wrapper">
+
+            <table class="sales-table">
+
+                <thead>
+                    <tr>
+                        <th>Receipt</th>
+                        <th>Date & Time</th>
+                        <th>Payment Method</th>
+                        <th>Items</th>
+                        <th>Total Amount</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for sale in sales %}
+
+                    <tr>
+
+                        <td>
+                            <strong>#{{ sale.id }}</strong>
+                        </td>
+
+                        <td>
+                            {{ sale.date|date:"d M Y, H:i" }}
+                        </td>
+
+                        <td>
+
+                            {% if sale.payment_method == "CASH" %}
+
+                                <span class="payment-badge cash-badge">
+                                    Cash
+                                </span>
+
+                            {% elif sale.payment_method == "MPESA" %}
+
+                                <span class="payment-badge mpesa-badge">
+                                    M-Pesa
+                                </span>
+
+                            {% else %}
+
+                                <span class="payment-badge card-badge">
+                                    Card
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ sale.items.count }}
+                        </td>
+
+                        <td>
+                            <strong>
+                                KSh {{ sale.total_amount|floatformat:2 }}
+                            </strong>
+                        </td>
+
+                        <td>
+
+                            <a
+                                href="{% url 'sale_receipt' sale.id %}"
+                                class="sales-view-btn"
+                            >
+                                View Receipt
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="sales-empty">
+                            No sales found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

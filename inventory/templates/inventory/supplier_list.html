@@ -1,0 +1,144 @@
+{% extends 'inventory/base.html' %}
+{% load role_tags %}
+
+{% block title %}Suppliers | RetailPro{% endblock %}
+
+{% block content %}
+
+{% has_role user "Administrator" as is_administrator %}
+{% has_role user "Administrator" "Manager" as can_manage %}
+{% has_role user "Administrator" "Manager" "Cashier" as can_operate %}
+
+<div class="suppliers-page">
+
+    <div class="suppliers-header">
+
+        <div>
+            <h1>Suppliers Management</h1>
+            <p>Manage your product suppliers and contacts.</p>
+        </div>
+
+        {% if can_manage %}
+        <a href="{% url 'supplier_create' %}"
+           class="supplier-primary-btn">
+            + Add Supplier
+        </a>
+        {% endif %}
+
+    </div>
+
+    <div class="supplier-stats">
+
+        <div class="supplier-stat-card">
+            <p>Total Suppliers</p>
+            <h2>{{ total_suppliers }}</h2>
+            <span>Registered suppliers</span>
+        </div>
+
+    </div>
+
+    <div class="supplier-card">
+
+        <div class="supplier-card-heading">
+            <h2>All Suppliers</h2>
+            <p>View and manage supplier records.</p>
+        </div>
+
+        <form method="GET" class="supplier-search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search suppliers..."
+                value="{{ search_query }}"
+            >
+
+            <button type="submit" class="supplier-primary-btn">
+                Search
+            </button>
+
+            <a href="{% url 'supplier_list' %}"
+               class="supplier-secondary-btn">
+                Reset
+            </a>
+
+        </form>
+
+        <div class="supplier-table-wrapper">
+
+            <table class="supplier-table">
+
+                <thead>
+                    <tr>
+                        <th>Supplier Name</th>
+                        <th>Contact Person</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Date Added</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for supplier in suppliers %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ supplier.name }}</strong>
+                        </td>
+
+                        <td>{{ supplier.contact_person }}</td>
+
+                        <td>{{ supplier.phone }}</td>
+
+                        <td>{{ supplier.email|default:"—" }}</td>
+
+                        <td>
+                            {{ supplier.date_added|date:"d M Y" }}
+                        </td>
+
+                        <td>
+                            <div class="supplier-actions">
+
+                                {% if can_manage %}
+                                <a href="{% url 'supplier_update' supplier.id %}"
+                                   class="supplier-edit-btn">
+                                    Edit
+                                </a>
+                                {% endif %}
+
+                                {% if is_administrator %}
+                                <a href="{% url 'supplier_delete' supplier.id %}"
+                                   class="supplier-delete-btn">
+                                    Delete
+                                </a>
+                                {% endif %}
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="supplier-empty">
+                            No suppliers found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

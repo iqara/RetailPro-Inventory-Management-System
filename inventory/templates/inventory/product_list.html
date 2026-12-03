@@ -1,0 +1,179 @@
+{% extends 'inventory/base.html' %}
+{% load role_tags %}
+
+{% block title %}
+Products | RetailPro
+{% endblock %}
+
+{% block content %}
+
+{% has_role user "Administrator" as is_administrator %}
+{% has_role user "Administrator" "Manager" as can_manage %}
+{% has_role user "Administrator" "Manager" "Cashier" as can_operate %}
+
+<div class="dashboard-header">
+
+    <div>
+        <h1>Product Management</h1>
+        <p>Manage your products and inventory.</p>
+    </div>
+    {% if can_manage %}
+    <a href="{% url 'add_product' %}" class="btn-primary">
+        <i class="bi bi-plus-circle"></i>
+        Add New Product
+    </a>
+    {% endif %}
+
+</div>
+
+
+<!-- SEARCH PRODUCTS -->
+
+<div class="search-container">
+
+    <form method="GET" action="{% url 'product_list' %}">
+
+        <input
+            type="text"
+            name="search"
+            placeholder="Search products by name or category..."
+            value="{{ query }}"
+            class="search-input"
+        >
+
+        <button type="submit" class="btn-primary">
+            <i class="bi bi-search"></i>
+            Search
+        </button>
+
+        <a href="{% url 'product_list' %}" class="btn-secondary">
+            Clear
+        </a>
+
+    </form>
+
+</div>
+
+
+<!-- PRODUCTS TABLE -->
+
+<div class="table-card">
+
+    <div class="table-header">
+
+        <div>
+            <h2>All Products</h2>
+            <p>View and manage registered products</p>
+        </div>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for product in products %}
+
+                <tr>
+
+                    <td>#{{ product.id }}</td>
+
+                    <td>
+                        <strong>{{ product.name }}</strong>
+                    </td>
+
+                    <td>{{ product.category_ref.name }}</td>
+
+                    <td>{{ product.quantity }}</td>
+
+                    <td>KSh {{ product.price }}</td>
+
+                    <td>
+
+                        {% if product.quantity == 0 %}
+
+                            <span class="badge danger">
+                                Out of Stock
+                            </span>
+
+                        {% elif product.quantity <= 5 %}
+
+                            <span class="badge warning">
+                                Low Stock
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge success">
+                                In Stock
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <div class="action-buttons">
+
+                            {% if can_manage %}
+                            <a
+                                href="{% url 'edit_product' product.id %}"
+                                class="btn-edit"
+                            >
+                                <i class="bi bi-pencil-square"></i>
+                                Edit
+                            </a>
+                            {% endif %}
+
+                            {% if is_administrator %}
+                            <a
+                                href="{% url 'delete_product' product.id %}"
+                                class="btn-delete"
+                            >
+                                <i class="bi bi-trash"></i>
+                                Delete
+                            </a>
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7" class="empty-message">
+                        No products found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

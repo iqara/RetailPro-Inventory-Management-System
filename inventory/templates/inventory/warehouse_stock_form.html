@@ -1,0 +1,57 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Allocate Stock | RetailPro{% endblock %}
+
+{% block content %}
+
+<div class="warehouse-form-page">
+
+    <div class="warehouse-form-header">
+        <h1>Allocate Stock</h1>
+        <p>Assign existing product stock to a warehouse.</p>
+    </div>
+
+    <div class="warehouse-form-card">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% for field in form %}
+
+            <div class="warehouse-form-group">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.errors %}
+                <div class="warehouse-field-errors">
+                    {{ field.errors }}
+                </div>
+                {% endif %}
+            </div>
+
+            {% endfor %}
+
+            <div class="warehouse-form-actions">
+
+                <button type="submit"
+                        class="warehouse-primary-btn">
+                    Allocate Stock
+                </button>
+
+                <a href="{% url 'warehouse_stock_list' %}"
+                   class="warehouse-secondary-btn">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

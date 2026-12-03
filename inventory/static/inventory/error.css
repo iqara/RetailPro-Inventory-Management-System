@@ -1,0 +1,76 @@
+/* ==========================================
+   ACCESS DENIED PAGE
+========================================== */
+
+.access-denied-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 75vh;
+    padding: 30px;
+}
+
+.access-denied-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 550px;
+    padding: 45px 35px;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.access-denied-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 85px;
+    height: 85px;
+    margin: 0 auto 20px;
+    background: #fee2e2;
+    color: #dc2626;
+    border-radius: 50%;
+    font-size: 38px;
+}
+
+.error-code {
+    font-size: 72px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+}
+
+.access-denied-card h1 {
+    font-size: 28px;
+    color: #0f172a;
+    margin: 10px 0 15px;
+}
+
+.access-denied-card p {
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.error-description {
+    margin-bottom: 30px;
+}
+
+.back-dashboard-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 13px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+.back-dashboard-btn:hover {
+    background: #334155;
+    color: #ffffff;
+}

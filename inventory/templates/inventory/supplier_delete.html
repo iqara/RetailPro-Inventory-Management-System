@@ -1,0 +1,40 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Delete Supplier | RetailPro{% endblock %}
+
+{% block content %}
+
+<div class="supplier-form-page">
+
+    <div class="supplier-form-card">
+
+        <h1>Delete Supplier</h1>
+
+        <p>
+            Are you sure you want to delete
+            <strong>{{ supplier.name }}</strong>?
+        </p>
+
+        <p>This action cannot be undone.</p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="supplier-delete-confirm-btn">
+                Yes, Delete Supplier
+            </button>
+
+            <a href="{% url 'supplier_list' %}"
+               class="supplier-secondary-btn">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

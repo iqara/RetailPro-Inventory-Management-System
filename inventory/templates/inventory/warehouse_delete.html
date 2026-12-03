@@ -1,0 +1,40 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Delete Warehouse | RetailPro{% endblock %}
+
+{% block content %}
+
+<div class="warehouse-form-page">
+
+    <div class="warehouse-form-card">
+
+        <h1>Delete Warehouse</h1>
+
+        <p>
+            Are you sure you want to delete
+            <strong>{{ warehouse.name }}</strong>?
+        </p>
+
+        <p>This action cannot be undone.</p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="warehouse-delete-confirm-btn">
+                Yes, Delete Warehouse
+            </button>
+
+            <a href="{% url 'warehouse_list' %}"
+               class="warehouse-secondary-btn">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

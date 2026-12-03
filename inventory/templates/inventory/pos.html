@@ -1,0 +1,476 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Point of Sale | RetailPro{% endblock %}
+
+{% block content %}
+
+<div class="retail-pos">
+    <form style="display:none;">
+    {% csrf_token %}
+</form>
+
+    <div class="pos-topbar">
+        <div>
+            <span class="pos-eyebrow">RETAILPRO / SALES TERMINAL</span>
+            <h1>Point of Sale</h1>
+            <p>Fast, simple and reliable checkout.</p>
+        </div>
+
+        <div class="pos-status">
+            <span class="pos-status-dot"></span>
+            Register Open
+        </div>
+    </div>
+
+    <div class="pos-layout">
+
+        <!-- PRODUCT CATALOG -->
+        <section class="pos-catalog">
+
+            <div class="pos-section-heading">
+                <div>
+                    <h2>Products</h2>
+                    <p>Choose items to add to the order</p>
+                </div>
+
+                <span class="pos-count">
+                    {{ products|length }} available
+                </span>
+            </div>
+
+            <div class="pos-search-box">
+                <span>⌕</span>
+
+                <input
+                    type="search"
+                    id="productSearch"
+                    placeholder="Search for a product..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="pos-product-grid" id="productGrid">
+
+                {% for product in products %}
+
+                <article
+                    class="pos-product-card"
+                    data-search="{{ product.name|lower }} {{ product.category_ref.name|lower }}"
+                >
+
+                    <div class="pos-product-icon">
+                        🛍️
+                    </div>
+
+                    <span class="pos-category">
+                        {{ product.category_ref.name }}
+                    </span>
+
+                    <h3>{{ product.name }}</h3>
+
+                    <p class="pos-stock">
+                        {{ product.quantity }} units in stock
+                    </p>
+
+                    <div class="pos-product-footer">
+
+                        <strong>
+                            KSh {{ product.price }}
+                        </strong>
+
+                        <button
+                            type="button"
+                            class="pos-add-btn add-to-cart-btn"
+                            data-id="{{ product.id }}"
+                            data-name="{{ product.name }}"
+                            data-price="{{ product.price }}"
+                            data-stock="{{ product.quantity }}"
+                            aria-label="Add {{ product.name }} to cart"
+                        >
+                            +
+                        </button>
+
+                    </div>
+
+                </article>
+
+                {% empty %}
+
+                <div class="pos-empty-products">
+                    <h3>No products available</h3>
+                    <p>Add products or update your stock to begin selling.</p>
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <!-- SHOPPING CART -->
+        <aside class="pos-checkout-panel">
+
+            <div class="pos-cart-header">
+
+                <div>
+                    <span class="pos-eyebrow">CURRENT ORDER</span>
+                    <h2>Shopping Cart</h2>
+                </div>
+
+                <span class="pos-cart-badge" id="cartCount">0</span>
+
+            </div>
+
+            <div class="pos-cart-items" id="cartItems">
+
+                <div class="pos-empty-cart">
+                    <div class="pos-empty-icon">🛒</div>
+                    <h3>Your cart is empty</h3>
+                    <p>Select a product to get started.</p>
+                </div>
+
+            </div>
+
+            <div class="pos-payment-area">
+
+                <label for="paymentMethod">
+                    Payment Method
+                </label>
+
+                <select id="paymentMethod">
+                    <option value="CASH">💵 Cash</option>
+                    <option value="MPESA">📱 M-Pesa</option>
+                    <option value="CARD">💳 Card</option>
+                </select>
+
+            </div>
+
+            <div class="pos-summary">
+
+                <div class="pos-summary-row">
+                    <span>Items</span>
+                    <span id="summaryItems">0</span>
+                </div>
+
+                <div class="pos-summary-row pos-grand-total">
+                    <span>Total</span>
+                    <strong>
+                        KSh <span id="cartTotal">0.00</span>
+                    </strong>
+                </div>
+
+            </div>
+
+            <button
+                type="button"
+                id="checkoutButton"
+                class="pos-checkout-btn"
+            >
+                Complete Sale →
+            </button>
+
+            <button
+                type="button"
+                id="clearCartButton"
+                class="pos-clear-btn"
+            >
+                Clear Cart
+            </button>
+
+            <p class="pos-secure-note">
+                🔒 Sales are securely recorded in RetailPro
+            </p>
+
+        </aside>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    let cart = [];
+    let checkoutInProgress = false;
+
+    const cartItems = document.getElementById("cartItems");
+    const cartTotal = document.getElementById("cartTotal");
+    const cartCount = document.getElementById("cartCount");
+    const summaryItems = document.getElementById("summaryItems");
+    const checkoutButton = document.getElementById("checkoutButton");
+
+    const money = amount => Number(amount).toFixed(2);
+
+    // Add products to cart
+    document.querySelectorAll(".add-to-cart-btn").forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            const id = Number(this.dataset.id);
+            const name = this.dataset.name;
+            const price = Number(this.dataset.price);
+            const stock = Number(this.dataset.stock);
+
+            const existing = cart.find(item => item.id === id);
+
+            if (existing) {
+
+                if (existing.quantity >= stock) {
+                    alert("Not enough stock available.");
+                    return;
+                }
+
+                existing.quantity++;
+
+            } else {
+
+                cart.push({
+                    id,
+                    name,
+                    price,
+                    stock,
+                    quantity: 1
+                });
+
+            }
+
+            renderCart();
+        });
+
+    });
+
+    // Render shopping cart
+    function renderCart() {
+
+        cartItems.innerHTML = "";
+
+        let total = 0;
+        let count = 0;
+
+        if (cart.length === 0) {
+
+            cartItems.innerHTML = `
+                <div class="pos-empty-cart">
+                    <div class="pos-empty-icon">🛒</div>
+                    <h3>Your cart is empty</h3>
+                    <p>Select a product to get started.</p>
+                </div>
+            `;
+
+        }
+
+        cart.forEach(item => {
+
+            const subtotal = item.price * item.quantity;
+
+            total += subtotal;
+            count += item.quantity;
+
+            const row = document.createElement("div");
+            row.className = "pos-cart-item";
+
+            const details = document.createElement("div");
+            details.className = "pos-cart-item-details";
+
+            const name = document.createElement("strong");
+            name.textContent = item.name;
+
+            const price = document.createElement("small");
+            price.textContent = `KSh ${money(item.price)} each`;
+
+            details.append(name, price);
+
+            const controls = document.createElement("div");
+            controls.className = "pos-quantity-controls";
+
+            const minus = document.createElement("button");
+            minus.type = "button";
+            minus.textContent = "−";
+            minus.addEventListener("click", () => {
+                changeQuantity(item.id, -1);
+            });
+
+            const quantity = document.createElement("span");
+            quantity.textContent = item.quantity;
+
+            const plus = document.createElement("button");
+            plus.type = "button";
+            plus.textContent = "+";
+            plus.addEventListener("click", () => {
+                changeQuantity(item.id, 1);
+            });
+
+            controls.append(minus, quantity, plus);
+
+            const subtotalText = document.createElement("strong");
+            subtotalText.className = "pos-line-total";
+            subtotalText.textContent = `KSh ${money(subtotal)}`;
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "pos-remove-btn";
+            remove.textContent = "Remove";
+            remove.addEventListener("click", () => {
+                cart = cart.filter(product => product.id !== item.id);
+                renderCart();
+            });
+
+            row.append(details, controls, subtotalText, remove);
+            cartItems.appendChild(row);
+
+        });
+
+        cartTotal.textContent = money(total);
+        cartCount.textContent = count;
+        summaryItems.textContent = count;
+
+        checkoutButton.disabled =
+            cart.length === 0 || checkoutInProgress;
+    }
+
+    // Change quantity
+    function changeQuantity(id, amount) {
+
+        const item = cart.find(product => product.id === id);
+
+        if (!item) return;
+
+        const newQuantity = item.quantity + amount;
+
+        if (newQuantity > item.stock) {
+            alert("Not enough stock available.");
+            return;
+        }
+
+        if (newQuantity <= 0) {
+            cart = cart.filter(product => product.id !== id);
+        } else {
+            item.quantity = newQuantity;
+        }
+
+        renderCart();
+    }
+
+    // Search products
+    document.getElementById("productSearch")
+        .addEventListener("input", function () {
+
+            const query = this.value.trim().toLowerCase();
+
+            document.querySelectorAll(".pos-product-card")
+                .forEach(card => {
+
+                    card.style.display =
+                        card.dataset.search.includes(query)
+                            ? ""
+                            : "none";
+
+                });
+
+        });
+
+    // Clear cart
+    document.getElementById("clearCartButton")
+        .addEventListener("click", function () {
+
+            if (cart.length === 0) return;
+
+            if (confirm("Remove all products from the cart?")) {
+                cart = [];
+                renderCart();
+            }
+
+        });
+
+    // Read Django CSRF cookie
+    function getCookie(name) {
+
+        const cookies = document.cookie.split(";");
+
+        for (const cookie of cookies) {
+
+            const trimmed = cookie.trim();
+
+            if (trimmed.startsWith(name + "=")) {
+                return decodeURIComponent(
+                    trimmed.substring(name.length + 1)
+                );
+            }
+
+        }
+
+        return null;
+    }
+
+    // Checkout
+    checkoutButton.addEventListener("click", async function () {
+
+        if (cart.length === 0 || checkoutInProgress) return;
+
+        const paymentMethod =
+            document.getElementById("paymentMethod").value;
+
+        if (!confirm("Complete this sale? Confirm payment has been received.")) {
+            return;
+        }
+
+        checkoutInProgress = true;
+        checkoutButton.textContent = "Processing...";
+        renderCart();
+
+        try {
+
+            const response = await fetch(
+                "{% url 'process_sale' %}",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie("csrftoken")
+                    },
+                    body: JSON.stringify({
+                        payment_method: paymentMethod,
+                        items: cart.map(item => ({
+                            id: item.id,
+                            quantity: item.quantity
+                        }))
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Checkout failed."
+                );
+            }
+
+            alert(
+                `Sale #${result.sale_id} completed successfully!`
+            );
+
+            cart = [];
+
+            window.location.href = result.receipt_url;
+
+        } catch (error) {
+
+            alert(error.message);
+
+        } finally {
+
+            checkoutInProgress = false;
+            checkoutButton.textContent = "Complete Sale →";
+            renderCart();
+
+        }
+
+    });
+
+    renderCart();
+
+});
+</script>
+
+{% endblock %}

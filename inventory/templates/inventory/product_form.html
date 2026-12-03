@@ -1,0 +1,73 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}
+{{ title }} | RetailPro
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-header">
+
+    <div>
+        <h1>{{ title }}</h1>
+        <p>Enter the product information below.</p>
+    </div>
+
+    <a href="{% url 'product_list' %}" class="btn-secondary">
+        Back to Products
+    </a>
+
+</div>
+
+
+<div class="form-card">
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+
+            <div class="form-group">
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.errors %}
+                    <div class="field-error">
+                        {{ field.errors }}
+                    </div>
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+        <div class="form-actions">
+
+            <button type="submit" class="btn-primary">
+                <i class="bi bi-check-circle"></i>
+                Save Product
+            </button>
+
+            <a href="{% url 'product_list' %}" class="btn-secondary">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

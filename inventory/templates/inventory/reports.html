@@ -1,0 +1,1012 @@
+{% extends "inventory/base.html" %}
+
+{% block content %}
+
+<style>
+    .analytics-page {
+        padding: 10px 0 30px;
+    }
+
+    .analytics-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .analytics-header h2 {
+        font-size: 28px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .analytics-header p {
+        color: #64748b;
+        margin: 6px 0 0;
+    }
+
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .analytics-card {
+        background: white;
+        padding: 22px;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+    }
+
+    .analytics-card h4 {
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 14px;
+    }
+
+    .analytics-card h2 {
+        font-size: 24px;
+        font-weight: 700;
+        color: #0f172a;
+        overflow-wrap: anywhere;
+    }
+
+    .analytics-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #eff6ff;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        margin-bottom: 14px;
+    }
+
+    .analytics-section {
+        margin-top: 30px;
+    }
+
+    .analytics-section h3 {
+        color: #0f172a;
+        font-size: 21px;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .chart-card {
+        background: white;
+        border-radius: 14px;
+        padding: 25px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+    }
+
+    .chart-wrapper {
+        position: relative;
+        height: 330px;
+    }
+
+    @media (max-width: 1100px) {
+        .analytics-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 600px) {
+        .analytics-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* POWER BI STYLE CHART LAYOUT */
+
+.analytics-charts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 25px;
+    align-items: stretch;
+}
+
+.analytics-charts-grid .analytics-section {
+    margin-top: 0;
+    min-width: 0;
+}
+
+.analytics-charts-grid .analytics-section h3 {
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.analytics-charts-grid .chart-card {
+    padding: 18px;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.analytics-charts-grid .chart-wrapper {
+    position: relative;
+    height: 280px;
+    width: 100%;
+}
+
+/* TABLETS */
+
+@media (max-width: 1200px) {
+    .analytics-charts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* MOBILE PHONES */
+
+@media (max-width: 700px) {
+    .analytics-charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* COMPACT INVENTORY CHART */
+
+.inventory-chart-container {
+    max-width: 450px;
+    margin-top: 20px;
+}
+
+.inventory-chart-container .chart-wrapper {
+    height: 280px;
+}
+/* INVENTORY CHART GRID */
+
+/* THREE-COLUMN INVENTORY ANALYTICS */
+
+.inventory-charts-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 1200px) {
+    .inventory-charts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .inventory-charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .inventory-charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* POWER BI STYLE DATE FILTER */
+
+.analytics-filter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    padding: 12px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+}
+
+.analytics-filter label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    white-space: nowrap;
+}
+
+.analytics-filter select {
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.analytics-filter select:focus {
+    outline: none;
+    border-color: #2563eb;
+}
+
+@media (max-width: 600px) {
+    .analytics-filter {
+        width: 100%;
+    }
+
+    .analytics-filter select {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+/* CUSTOM DATE RANGE */
+
+.custom-date-fields {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.custom-date-fields input {
+    padding: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.apply-date-btn {
+    padding: 9px 14px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.apply-date-btn:hover {
+    background: #1d4ed8;
+}
+.date-filter-error {
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-top: 10px;
+}
+/* EXCEL EXPORT BUTTON */
+
+.export-excel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px;
+    background: #16a34a;
+    color: white;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s ease;
+    white-space: nowrap;
+}
+
+.export-excel-btn:hover {
+    background: #15803d;
+    color: white;
+}
+
+/* PDF EXPORT BUTTON */
+
+.export-pdf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px;
+    background: #dc2626;
+    color: white;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s ease;
+    white-space: nowrap;
+}
+
+.export-pdf-btn:hover {
+    background: #b91c1c;
+    color: white;
+}
+/* REPORT EXPORT ACTIONS */
+
+.report-export-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+    .report-export-actions {
+        width: 100%;
+    }
+
+    .report-export-actions a {
+        flex: 1;
+    }
+}
+
+</style>
+
+<div class="analytics-page">
+
+    <!-- HEADER -->
+<!-- DASHBOARD HEADER WITH DATE FILTER -->
+
+<div class="analytics-header">
+
+    <div>
+        <h2>Reports & Analytics</h2>
+        <p>RetailPro Business Intelligence Dashboard</p>
+    </div>
+
+    <form method="GET" class="analytics-filter">
+
+        <label for="period">Reporting Period:</label>
+
+        <select name="period" id="period">
+
+            <option value="all"
+                {% if selected_period == "all" %}selected{% endif %}>
+                All Time
+            </option>
+
+            <option value="today"
+                {% if selected_period == "today" %}selected{% endif %}>
+                Today
+            </option>
+
+            <option value="7days"
+                {% if selected_period == "7days" %}selected{% endif %}>
+                Last 7 Days
+            </option>
+
+            <option value="month"
+                {% if selected_period == "month" %}selected{% endif %}>
+                This Month
+            </option>
+
+            <option value="year"
+                {% if selected_period == "year" %}selected{% endif %}>
+                This Year
+            </option>
+            <option value="custom"
+                {% if selected_period == "custom" %}selected{% endif %}>
+                Custom Date Range
+            </option>
+
+        </select>
+        <div class="custom-date-fields"
+     id="customDateFields"
+     style="display: none;">
+
+    <input
+        type="date"
+        name="start_date"
+        id="startDate"
+        value="{{ start_date|default:'' }}"
+    >
+
+          <input
+              type="date"
+              name="end_date"
+             id="endDate"
+             value="{{ end_date|default:'' }}"
+            >
+
+    <button type="submit" class="apply-date-btn">
+        Apply
+    </button>
+
+      </div> 
+
+    </form>
+    {% if date_error %}
+    <div class="date-filter-error">
+        {{ date_error }}
+    </div>
+       {% endif %}
+
+    <!-- REPORT EXPORT BUTTONS -->
+
+<div class="report-export-actions">
+
+    <a href="{% url 'export_sales_excel' %}?period={{ selected_period|urlencode }}&start_date={{ start_date|urlencode }}&end_date={{ end_date|urlencode }}"
+       class="export-excel-btn">
+        📊 Export Excel
+    </a>
+
+    <a href="{% url 'export_sales_pdf' %}?period={{ selected_period|urlencode }}&start_date={{ start_date|urlencode }}&end_date={{ end_date|urlencode }}"
+       class="export-pdf-btn">
+        📄 Export PDF
+    </a>
+
+</div>
+
+
+</div>
+
+    <!-- BUSINESS OVERVIEW -->
+    <div class="analytics-grid inventory-charts-grid">
+
+        <div class="analytics-card">
+            <div class="analytics-icon">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+            <h4>Total Revenue</h4>
+            <h2>KES {{ total_revenue|floatformat:2 }}</h2>
+        </div>
+
+        <div class="analytics-card">
+            <div class="analytics-icon">
+                <i class="bi bi-cart-check"></i>
+            </div>
+            <h4>Total Sales</h4>
+            <h2>{{ total_sales }}</h2>
+        </div>
+
+        <div class="analytics-card">
+            <div class="analytics-icon">
+                <i class="bi bi-box-seam"></i>
+            </div>
+            <h4>Products Sold</h4>
+            <h2>{{ products_sold }}</h2>
+        </div>
+
+        <div class="analytics-card">
+            <div class="analytics-icon">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <h4>Inventory Value</h4>
+            <h2>KES {{ inventory_value|floatformat:2 }}</h2>
+        </div>
+
+    </div>
+
+    <!-- SALES ANALYTICS -->
+    <div class="analytics-section">
+        <h3>Sales Analytics</h3>
+
+        <div class="analytics-grid">
+
+            <div class="analytics-card">
+                <h4>Today's Revenue</h4>
+                <h2>KES {{ daily_revenue|floatformat:2 }}</h2>
+            </div>
+
+            <div class="analytics-card">
+                <h4>Today's Sales</h4>
+                <h2>{{ daily_sales }}</h2>
+            </div>
+
+            <div class="analytics-card">
+                <h4>Monthly Revenue</h4>
+                <h2>KES {{ monthly_revenue|floatformat:2 }}</h2>
+            </div>
+
+            <div class="analytics-card">
+                <h4>Monthly Sales</h4>
+                <h2>{{ monthly_sales }}</h2>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- POWER BI STYLE ANALYTICS CHARTS -->
+
+<div class="analytics-charts-grid">
+
+    <!-- LEFT: SALES PERFORMANCE -->
+    <div class="analytics-section">
+
+        <h3>Sales Performance</h3>
+
+        <div class="chart-card">
+            <div class="chart-wrapper">
+                <canvas id="salesChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- MIDDLE: BEST-SELLING PRODUCTS -->
+    <div class="analytics-section">
+
+        <h3>Top 5 Best-Selling Products</h3>
+
+        <div class="chart-card">
+            <div class="chart-wrapper">
+                <canvas id="productsChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- RIGHT: PAYMENT METHODS -->
+    <div class="analytics-section">
+
+        <h3>Payment Methods</h3>
+
+        <div class="chart-card">
+            <div class="chart-wrapper">
+                <canvas id="paymentChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+    <!-- INVENTORY ANALYTICS SECTION -->
+<div class="analytics-section">
+
+    <h3>Inventory Overview</h3>
+
+    <div class="analytics-grid">
+
+        <!-- TOTAL PRODUCTS -->
+        <div class="analytics-card">
+            <div class="analytics-icon">
+                <i class="bi bi-boxes"></i>
+            </div>
+
+            <h4>Total Products</h4>
+            <h2>{{ total_products }}</h2>
+        </div>
+
+        <!-- IN STOCK -->
+        <div class="analytics-card">
+            <div class="analytics-icon"
+                 style="background:#dcfce7; color:#16a34a;">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <h4>In Stock</h4>
+            <h2>{{ in_stock }}</h2>
+        </div>
+
+        <!-- LOW STOCK -->
+        <div class="analytics-card">
+            <div class="analytics-icon"
+                 style="background:#fef3c7; color:#d97706;">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+
+            <h4>Low Stock</h4>
+            <h2>{{ low_stock }}</h2>
+        </div>
+
+        <!-- OUT OF STOCK -->
+        <div class="analytics-card">
+            <div class="analytics-icon"
+                 style="background:#fee2e2; color:#dc2626;">
+                <i class="bi bi-x-circle"></i>
+            </div>
+
+            <h4>Out of Stock</h4>
+            <h2>{{ out_of_stock }}</h2>
+        </div>
+    </div>
+</div>
+
+<!-- INVENTORY ANALYTICS CHARTS -->
+
+<div class="analytics-charts-grid">
+
+    <!-- LEFT: STOCK STATUS -->
+    <div class="analytics-section">
+
+        <h3>Inventory Stock Status</h3>
+
+        <div class="chart-card">
+            <div class="chart-wrapper">
+                <canvas id="stockStatusChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MIDDLE: STOCK BY CATEGORY -->
+    <div class="analytics-section">
+
+        <h3>Stock by Category</h3>
+
+        <div class="chart-card">
+            <div class="chart-wrapper">
+                <canvas id="categoryStockChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+    <!-- RIGHT: WAREHOUSE STOCK DISTRIBUTION -->
+<div class="analytics-section">
+
+    <h3>Warehouse Stock Distribution</h3>
+
+    <div class="chart-card">
+        <div class="chart-wrapper">
+            <canvas id="warehouseStockChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+</div>
+
+
+{{ sales_chart_labels|json_script:"sales-chart-labels" }}
+{{ sales_chart_values|json_script:"sales-chart-values" }}
+
+{{ best_selling_products|json_script:"best-selling-products-data" }}
+
+{{ payment_labels|json_script:"payment-labels" }}
+{{ payment_values|json_script:"payment-values" }}
+
+{{ in_stock|json_script:"in-stock-data" }}
+{{ low_stock|json_script:"low-stock-data" }}
+{{ out_of_stock|json_script:"out-of-stock-data" }}
+
+{{ category_labels|json_script:"category-labels" }}
+{{ category_values|json_script:"category-values" }}
+
+{{ warehouse_labels|json_script:"warehouse-labels" }}
+{{ warehouse_values|json_script:"warehouse-values" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const salesChartLabels = JSON.parse(
+        document.getElementById("sales-chart-labels").textContent
+    );
+
+    const salesChartValues = JSON.parse(
+        document.getElementById("sales-chart-values").textContent
+    );
+
+    const chartElement = document.getElementById("salesChart");
+
+    if (typeof Chart !== "undefined" && chartElement) {
+        new Chart(chartElement, {
+            type: "line",
+            data: {
+                labels: salesChartLabels,
+                datasets: [{
+                    label: "Revenue (KES)",
+                    data: salesChartValues,
+                    borderColor: "#2563eb",
+                    backgroundColor: "rgba(37,99,235,0.12)",
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    // BEST-SELLING PRODUCTS CHART
+
+const productsData = JSON.parse(
+    document.getElementById("best-selling-products-data").textContent
+);
+
+const productsChartElement = document.getElementById("productsChart");
+
+if (typeof Chart !== "undefined" && productsChartElement) {
+
+    new Chart(productsChartElement, {
+        type: "bar",
+
+        data: {
+            labels: productsData.map(item => item.product__name),
+
+            datasets: [{
+                label: "Quantity Sold",
+                data: productsData.map(item => item.total_quantity),
+                backgroundColor: "#2563eb",
+                borderRadius: 6
+            }]
+        },
+
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+}
+
+// PAYMENT METHODS DOUGHNUT CHART
+
+const paymentLabels = JSON.parse(
+    document.getElementById("payment-labels").textContent
+);
+
+const paymentValues = JSON.parse(
+    document.getElementById("payment-values").textContent
+);
+
+const paymentChartElement = document.getElementById("paymentChart");
+
+if (typeof Chart !== "undefined" && paymentChartElement) {
+
+    new Chart(paymentChartElement, {
+
+        type: "doughnut",
+
+        data: {
+            labels: paymentLabels,
+
+            datasets: [{
+                label: "Number of Sales",
+                data: paymentValues,
+                backgroundColor: [
+                    "#2563eb",
+                    "#16a34a",
+                    "#f59e0b"
+                ],
+                borderWidth: 2,
+                borderColor: "#ffffff",
+                hoverOffset: 8
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "65%",
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const total = context.dataset.data.reduce(
+                                (a, b) => a + b, 0
+                            );
+
+                            const value = context.raw;
+
+                            const percentage = total > 0
+                                ? ((value / total) * 100).toFixed(1)
+                                : 0;
+
+                            return `${context.label}: ${value} sales (${percentage}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// INVENTORY STOCK STATUS DOUGHNUT CHART
+
+const inStock = JSON.parse(
+    document.getElementById("in-stock-data").textContent
+);
+
+const lowStock = JSON.parse(
+    document.getElementById("low-stock-data").textContent
+);
+
+const outOfStock = JSON.parse(
+    document.getElementById("out-of-stock-data").textContent
+);
+
+const stockChartElement = document.getElementById("stockStatusChart");
+
+if (typeof Chart !== "undefined" && stockChartElement) {
+
+    new Chart(stockChartElement, {
+
+        type: "doughnut",
+
+        data: {
+            labels: [
+                "In Stock",
+                "Low Stock",
+                "Out of Stock"
+            ],
+
+            datasets: [{
+                label: "Number of Products",
+
+                data: [
+                        inStock,
+                        lowStock,
+                        outOfStock
+                    ],
+
+                backgroundColor: [
+                    "#16a34a",
+                    "#f59e0b",
+                    "#dc2626"
+                ],
+
+                borderWidth: 2,
+                borderColor: "#ffffff",
+                hoverOffset: 8
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "65%",
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+}
+// STOCK BY CATEGORY BAR CHART
+
+const categoryLabels = JSON.parse(
+    document.getElementById("category-labels").textContent
+);
+
+const categoryValues = JSON.parse(
+    document.getElementById("category-values").textContent
+);
+
+const categoryChartElement = document.getElementById("categoryStockChart");
+
+if (typeof Chart !== "undefined" && categoryChartElement) {
+
+    new Chart(categoryChartElement, {
+
+        type: "bar",
+
+        data: {
+            labels: categoryLabels,
+
+            datasets: [{
+                label: "Stock Quantity",
+                data: categoryValues,
+                backgroundColor: "#2563eb",
+                borderRadius: 6
+            }]
+        },
+
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+}
+
+// WAREHOUSE STOCK DISTRIBUTION CHART
+
+const warehouseLabels = JSON.parse(
+    document.getElementById("warehouse-labels").textContent
+);
+
+const warehouseValues = JSON.parse(
+    document.getElementById("warehouse-values").textContent
+);
+
+const warehouseChartElement = document.getElementById("warehouseStockChart");
+
+if (typeof Chart !== "undefined" && warehouseChartElement) {
+
+    new Chart(warehouseChartElement, {
+
+        type: "bar",
+
+        data: {
+            labels: warehouseLabels,
+
+            datasets: [{
+                label: "Stock Quantity",
+                data: warehouseValues,
+                backgroundColor: "#16a34a",
+                borderRadius: 6
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+}
+
+// CUSTOM DATE RANGE VISIBILITY
+
+const periodSelect = document.getElementById("period");
+const customDateFields = document.getElementById("customDateFields");
+
+function toggleCustomDates() {
+    if (periodSelect.value === "custom") {
+        customDateFields.style.display = "flex";
+    } else {
+        customDateFields.style.display = "none";
+    }
+}
+
+periodSelect.addEventListener("change", function () {
+    if (this.value === "custom") {
+        toggleCustomDates();
+    } else {
+        this.form.submit();
+    }
+});
+
+toggleCustomDates();
+
+</script>
+
+{% endblock %}

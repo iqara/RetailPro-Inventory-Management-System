@@ -1,0 +1,166 @@
+{% extends 'inventory/base.html' %}
+{% load role_tags %}
+
+{% block title %}Warehouses | RetailPro{% endblock %}
+
+{% block content %}
+
+{% has_role user "Administrator" as is_administrator %}
+{% has_role user "Administrator" "Manager" as can_manage %}
+{% has_role user "Administrator" "Manager" "Cashier" as can_operate %}
+
+<div class="warehouses-page">
+
+    <div class="warehouses-header">
+
+        <div>
+            <h1>Warehouse Management</h1>
+            <p>Manage your warehouses and storage locations.</p>
+        </div>
+
+        <div class="warehouse-stock-buttons">
+
+    <a href="{% url 'warehouse_dashboard' %}"
+       class="warehouse-primary-btn">
+        📊 Inventory Dashboard
+    </a>
+
+    <a href="{% url 'warehouse_stock_list' %}"
+       class="warehouse-primary-btn">
+        📦 Warehouse Stock
+    </a>
+
+    {% if can_manage %}
+    <a href="{% url 'warehouse_create' %}"
+       class="warehouse-primary-btn">
+        + Add Warehouse
+    </a>
+    {% endif %}
+
+</div>
+        
+
+    </div>
+
+    <!-- STATISTICS -->
+
+    <div class="warehouse-stats">
+
+        <div class="warehouse-stat-card">
+            <p>Total Warehouses</p>
+            <h2>{{ total_warehouses }}</h2>
+            <span>Registered storage locations</span>
+        </div>
+
+    </div>
+
+    <!-- WAREHOUSE TABLE -->
+
+    <div class="warehouse-card">
+
+        <div class="warehouse-card-heading">
+            <h2>All Warehouses</h2>
+            <p>View and manage warehouse records.</p>
+        </div>
+
+        <form method="GET" class="warehouse-search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search warehouses..."
+                value="{{ search_query }}"
+            >
+
+            <button type="submit"
+                    class="warehouse-primary-btn">
+                Search
+            </button>
+
+            <a href="{% url 'warehouse_list' %}"
+               class="warehouse-secondary-btn">
+                Reset
+            </a>
+
+        </form>
+
+        <div class="warehouse-table-wrapper">
+
+            <table class="warehouse-table">
+
+                <thead>
+                    <tr>
+                        <th>Warehouse Name</th>
+                        <th>Location</th>
+                        <th>Manager</th>
+                        <th>Phone</th>
+                        <th>Date Added</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for warehouse in warehouses %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ warehouse.name }}</strong>
+                        </td>
+
+                        <td>{{ warehouse.location }}</td>
+
+                        <td>{{ warehouse.manager|default:"—" }}</td>
+
+                        <td>{{ warehouse.phone|default:"—" }}</td>
+
+                        <td>
+                            {{ warehouse.date_added|date:"d M Y" }}
+                        </td>
+
+                        <td>
+
+                            <div class="warehouse-actions">
+
+                                {% if can_manage %}
+                                <a href="{% url 'warehouse_update' warehouse.id %}"
+                                   class="warehouse-edit-btn">
+                                    Edit
+                                </a>
+                                {% endif %}
+
+                                {% if is_administrator %}
+                                <a href="{% url 'warehouse_delete' warehouse.id %}"
+                                   class="warehouse-delete-btn">
+                                    Delete
+                                </a>
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="warehouse-empty">
+                            No warehouses found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

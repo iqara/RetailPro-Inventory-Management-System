@@ -1,0 +1,38 @@
+{% extends 'inventory/base.html' %}
+{% load static %}
+
+{% block content %}
+
+
+<div class="access-denied-container">
+
+    <div class="access-denied-card">
+
+        <div class="access-denied-icon">
+            <i class="bi bi-shield-lock-fill"></i>
+        </div>
+
+        <div class="error-code">403</div>
+
+        <h1>Access Denied</h1>
+
+        <p>
+            You do not have permission to access this page
+            or perform this action.
+        </p>
+
+        <p class="error-description">
+            Please contact your system administrator
+            if you believe this is an error.
+        </p>
+
+        <a href="{% url 'home' %}" class="back-dashboard-btn">
+            <i class="bi bi-house-door"></i>
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

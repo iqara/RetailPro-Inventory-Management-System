@@ -1,0 +1,69 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}{{ title }} | RetailPro{% endblock %}
+
+{% block content %}
+
+<div class="supplier-form-page">
+
+    <div class="supplier-form-header">
+
+        <h1>{{ title }}</h1>
+
+        <p>Enter the supplier's business and contact details.</p>
+
+    </div>
+
+    <div class="supplier-form-card">
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="supplier-field-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+
+                <div class="supplier-form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.errors %}
+                        <div class="supplier-field-errors">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+            <div class="supplier-form-actions">
+
+                <button type="submit"
+                        class="supplier-primary-btn">
+                    Save Supplier
+                </button>
+
+                <a href="{% url 'supplier_list' %}"
+                   class="supplier-secondary-btn">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

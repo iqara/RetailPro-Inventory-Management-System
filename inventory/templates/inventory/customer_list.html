@@ -1,0 +1,154 @@
+{% extends 'inventory/base.html' %}
+{% load role_tags %}
+
+{% block title %}Customers | RetailPro{% endblock %}
+
+{% block content %}
+
+{% has_role user "Administrator" as is_administrator %}
+{% has_role user "Administrator" "Manager" as can_manage %}
+{% has_role user "Administrator" "Manager" "Cashier" as can_operate %}
+
+<div class="customers-page">
+
+    <div class="customers-header">
+
+        <div>
+            <h1>Customers Management</h1>
+            <p>Manage your customer records and contact details.</p>
+        </div>
+
+        {% if can_operate %}
+        <a href="{% url 'customer_create' %}"
+           class="customer-primary-btn">
+            + Add Customer
+        </a>
+        {% endif %}
+
+    </div>
+
+    <!-- CUSTOMER STATISTICS -->
+
+    <div class="customer-stats">
+
+        <div class="customer-stat-card">
+            <p>Total Customers</p>
+            <h2>{{ total_customers }}</h2>
+            <span>Registered customers</span>
+        </div>
+
+    </div>
+
+    <!-- CUSTOMERS TABLE -->
+
+    <div class="customer-card">
+
+        <div class="customer-card-heading">
+            <h2>All Customers</h2>
+            <p>View and manage customer information.</p>
+        </div>
+
+        <!-- SEARCH -->
+
+        <form method="GET" class="customer-search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search customers..."
+                value="{{ search_query }}"
+            >
+
+            <button type="submit" class="customer-primary-btn">
+                Search
+            </button>
+
+            <a href="{% url 'customer_list' %}"
+               class="customer-secondary-btn">
+                Reset
+            </a>
+
+        </form>
+
+        <!-- TABLE -->
+
+        <div class="customer-table-wrapper">
+
+            <table class="customer-table">
+
+                <thead>
+                    <tr>
+                        <th>Customer Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Address</th>
+                        <th>Date Added</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for customer in customers %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ customer.name }}</strong>
+                        </td>
+
+                        <td>{{ customer.phone|default:"—" }}</td>
+
+                        <td>{{ customer.email|default:"—" }}</td>
+
+                        <td>{{ customer.address|default:"—" }}</td>
+
+                        <td>
+                            {{ customer.date_added|date:"d M Y" }}
+                        </td>
+
+                        <td>
+
+                            <div class="customer-actions">
+
+                                {% if can_manage %}
+                                <a href="{% url 'customer_update' customer.id %}"
+                                   class="customer-edit-btn">
+                                    Edit
+                                </a>
+                                {% endif %}
+
+                                {% if is_administrator %}
+                                <a href="{% url 'customer_delete' customer.id %}"
+                                   class="customer-delete-btn">
+                                    Delete
+                                </a>
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="customer-empty">
+                            No customers found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}{{ title }} | RetailPro{% endblock %}
+
+{% block content %}
+
+<div class="customer-form-page">
+
+    <div class="customer-form-header">
+
+        <h1>{{ title }}</h1>
+
+        <p>Enter the customer's personal and contact details.</p>
+
+    </div>
+
+    <div class="customer-form-card">
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="customer-field-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+
+                <div class="customer-form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.errors %}
+                        <div class="customer-field-errors">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+            <div class="customer-form-actions">
+
+                <button type="submit"
+                        class="customer-primary-btn">
+                    Save Customer
+                </button>
+
+                <a href="{% url 'customer_list' %}"
+                   class="customer-secondary-btn">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
